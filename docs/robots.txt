@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ameixa99.github.io/bitcoin-quantum-checker/sitemap.xml

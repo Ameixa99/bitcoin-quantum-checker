@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can quantum computers break Bitcoin? What is at risk and what is not</title>
+<meta name="description" content="Plain explanation of the quantum threat to Bitcoin: why signatures (ECDSA, Schnorr) are at risk and mining (SHA-256) is not, which addresses are exposed, and what post-quantum signatures change.">
+<link rel="canonical" href="https://ameixa99.github.io/bitcoin-quantum-checker/quantum-bitcoin-explained.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can quantum computers break Bitcoin?">
+<meta property="og:description" content="What a quantum computer could attack in Bitcoin, what it cannot, and how to tell if your coins are exposed.">
+<meta property="og:url" content="https://ameixa99.github.io/bitcoin-quantum-checker/quantum-bitcoin-explained.html">
+<meta property="og:image" content="https://ameixa99.github.io/bitcoin-quantum-checker/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6b2d8f">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Can quantum computers break Bitcoin? What is at risk and what is not",
+"url":"https://ameixa99.github.io/bitcoin-quantum-checker/quantum-bitcoin-explained.html","dateModified":"2026-12-21",
+"about":["Bitcoin","Quantum computing","Post-quantum cryptography"]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">Bitcoin Quantum Checker</a>
+  <nav><a href="./">Checker</a> · <a href="post-quantum-signatures.html">Post-quantum signatures</a> · <a href="quantum-bitcoin-explained.html" aria-current="page">Explained</a></nav>
+</div></header>
+
+<main class="wrap">
+<h1>Can quantum computers break Bitcoin?</h1>
+<p class="lead">Not today. But a large enough quantum computer would not need to break all of Bitcoin: it would go after one specific thing, the signature keys that are already visible on the blockchain.</p>
+
+<h2>Two kinds of cryptography, two different risks</h2>
+<table>
+  <thead><tr><th>Part of Bitcoin</th><th>Uses</th><th>Quantum attack</th><th>Risk</th></tr></thead>
+  <tbody>
+    <tr><td>Who may spend the coins</td><td>ECDSA and Schnorr signatures on secp256k1</td><td>Shor's algorithm recovers the private key from a public key</td><td><span class="badge bad">High</span> once the public key is visible</td></tr>
+    <tr><td>Mining and block links</td><td>SHA-256</td><td>Grover's algorithm, only a square-root speedup</td><td><span class="badge ok">Low</span> difficulty simply adjusts</td></tr>
+    <tr><td>Addresses (before the first spend)</td><td>SHA-256 + RIPEMD-160 of the public key</td><td>No efficient way to invert a hash</td><td><span class="badge ok">Low</span> the key stays hidden</td></tr>
+  </tbody>
+</table>
+
+<h2>When does a public key become visible?</h2>
+<p>A Bitcoin address is usually a hash of a public key. The key itself appears on-chain only when coins are spent, because the spender has to show it so the network can check the signature. After that moment, anyone (including a future quantum attacker) can read it.</p>
+<ul>
+  <li><strong>Taproot (<code>bc1p…</code>)</strong>: the address contains the key, so it is visible from the start.</li>
+  <li><strong>Legacy (<code>1…</code>) and SegWit (<code>bc1q…</code>)</strong>: visible after the first spend from the address.</li>
+  <li><strong>Script addresses (<code>3…</code>, long <code>bc1q…</code>)</strong>: the script and its keys become visible at the first spend.</li>
+  <li><strong>Very old pay-to-public-key outputs</strong>: the key was written on-chain directly, from the first day.</li>
+  <li><strong>Address reuse</strong>: receiving again at an address that already spent leaves those new coins behind a visible key.</li>
+</ul>
+<p><a href="./">Check your addresses</a> to see which of these apply.</p>
+
+<h2>The two attack windows</h2>
+<h3>Long-range: coins already behind a visible key</h3>
+<p>These can be attacked at leisure, as soon as a capable machine exists. This is the part that matters for coins sitting at reused addresses, Taproot outputs and old outputs. Public estimates put several million BTC in this group.</p>
+<h3>Short-range: a transaction waiting to be mined</h3>
+<p>When you spend, your public key is broadcast and the transaction waits around ten minutes for a block. A very fast quantum computer could try to derive the key in that window and race a competing transaction. This needs far more speed than the long-range attack.</p>
+
+<h2>What fixes look like</h2>
+<p>The lasting fix is a new kind of signature that quantum computers cannot forge. Standards already exist: <strong>ML-DSA</strong> (lattice-based, FIPS 204) and <strong>SLH-DSA</strong> (hash-based, FIPS 205). Their cost is size: an ML-DSA-65 signature is about 3.3 KB, against about 70 bytes for ECDSA. <a href="post-quantum-signatures.html">Try both in your browser.</a></p>
+<p>For Bitcoin, proposals such as <a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP-360</a> (a new output type without Taproot's exposed key path) are steps toward migration, which needs wide agreement and time. Until then, the practical advice is simple: do not reuse addresses, and keep coins at addresses that have never spent.</p>
+
+<h2>Short answers</h2>
+<details><summary>Will quantum computers make mining worthless?</summary><p>No. Grover's algorithm only speeds up hash searches by a square root, and the network's difficulty adjusts to whoever is mining.</p></details>
+<details><summary>Is a hardware wallet enough?</summary><p>A hardware wallet protects the private key from theft today. It does not change the math: if the public key is visible on-chain, a quantum attacker would not need the device at all.</p></details>
+<details><summary>Are other coins affected too?</summary><p>Most blockchains use elliptic-curve signatures (ECDSA or EdDSA), so the same reasoning applies. Coins differ in how often keys are exposed and in how far their post-quantum plans have gone.</p></details>
+
+<section class="cta">
+  <h2>A coin that started post-quantum</h2>
+  <p>Ameixa is a small, open-source proof-of-work coin whose <code>AMEIXA1</code> addresses need an ML-DSA-65 signature together with ECDSA to spend, with an SLH-DSA recovery key per wallet. It is mined by luck in a browser tab, with nothing to install. Nothing is sold and there is no market; it is a working example of the ideas on this page.</p>
+  <div class="row">
+    <a class="btn primary" href="https://ameixacoin.top">Mine in your browser</a>
+    <a class="btn ghost" href="https://github.com/Ameixa99/ameixa-node">Source code</a>
+  </div>
+</section>
+
+<h2>Sources</h2>
+<ul class="small">
+  <li><a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)</a></li>
+  <li><a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)</a></li>
+  <li><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP-360: Pay-to-Merkle-Root (P2MR)</a></li>
+  <li><a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP-341: Taproot</a></li>
+</ul>
+</main>
+
+<footer><div class="wrap">
+  Open source: <a href="https://github.com/Ameixa99/bitcoin-quantum-checker">github.com/Ameixa99/bitcoin-quantum-checker</a>. Educational content, not financial advice. Updated December 2026.
+</div></footer>
+</body>
+</html>

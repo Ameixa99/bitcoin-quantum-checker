@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin Quantum Checker: is your address exposed to quantum computers?</title>
+<meta name="description" content="Free Bitcoin quantum risk checker. Paste addresses to see if their public key is already visible on-chain and how much BTC sits behind it. Runs in your browser, no account.">
+<link rel="canonical" href="https://ameixa99.github.io/bitcoin-quantum-checker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bitcoin Quantum Checker">
+<meta property="og:description" content="Is your bitcoin behind a public key a quantum computer could attack? Check any address in seconds, in your browser.">
+<meta property="og:url" content="https://ameixa99.github.io/bitcoin-quantum-checker/">
+<meta property="og:image" content="https://ameixa99.github.io/bitcoin-quantum-checker/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6b2d8f">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Bitcoin Quantum Checker",
+"url":"https://ameixa99.github.io/bitcoin-quantum-checker/","applicationCategory":"SecurityApplication",
+"operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"description":"Checks whether the public key of a Bitcoin address is visible on-chain, the condition a quantum computer would need to attack it."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Which Bitcoin addresses are exposed to quantum computers?","acceptedAnswer":{"@type":"Answer","text":"Addresses whose public key is visible on-chain: Taproot (bc1p) addresses always, and Legacy (1...), SegWit (bc1q) and script (3...) addresses after coins have been spent from them. Old pay-to-public-key outputs are exposed too."}},
+{"@type":"Question","name":"Can a quantum computer break Bitcoin today?","acceptedAnswer":{"@type":"Answer","text":"No known machine can do it today. The concern is a future computer running Shor's algorithm, which could derive a private key from a visible public key."}},
+{"@type":"Question","name":"Is my address safe if I never spent from it?","acceptedAnswer":{"@type":"Answer","text":"For Legacy and SegWit v0 addresses the public key stays hidden behind a hash until the first spend, unless the same key was revealed elsewhere (another address type, a signed message or a shared extended public key)."}},
+{"@type":"Question","name":"What can I do to reduce the risk?","acceptedAnswer":{"@type":"Answer","text":"Do not reuse addresses, send change to a new address, and move coins that sit behind a revealed key to a fresh, never-spent address."}},
+{"@type":"Question","name":"Does this checker store my addresses?","acceptedAnswer":{"@type":"Answer","text":"No. The page has no server. The format check runs in your browser; the optional history lookup goes straight from your browser to a public block explorer API."}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">Bitcoin Quantum Checker</a>
+  <nav><a href="./" aria-current="page">Checker</a> · <a href="post-quantum-signatures.html">Post-quantum signatures</a> · <a href="quantum-bitcoin-explained.html">Explained</a></nav>
+</div></header>
+
+<main class="wrap">
+<h1>Is your bitcoin exposed to quantum computers?</h1>
+<p class="lead">A quantum computer large enough would attack Bitcoin through public keys that are already visible on the blockchain. Paste your addresses to see which ones have revealed their key and how much BTC sits behind it.</p>
+
+<div class="card">
+  <label for="addrs"><strong>Bitcoin addresses</strong> <span class="small">(one per line, up to 25)</span></label>
+  <textarea id="addrs" spellcheck="false" autocomplete="off" placeholder="bc1q…&#10;1…&#10;3…&#10;bc1p…"></textarea>
+  <div class="row">
+    <button id="check" type="button">Check addresses</button>
+    <button id="example" class="secondary" type="button">Fill in examples</button>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="online" checked> Read the public history (spent or not, balance) from mempool.space</label>
+  </div>
+  <p class="small" style="margin-bottom:0">Never paste a private key or seed phrase anywhere. This page only needs addresses. It has no server and keeps nothing; with the history option off, nothing leaves your browser.</p>
+  <p id="status" class="small" role="status" aria-live="polite"></p>
+</div>
+
+<div id="summary" class="summary"></div>
+<div id="results"></div>
+
+<h2>How the check works</h2>
+<table>
+  <thead><tr><th>Address type</th><th>Public key on-chain?</th></tr></thead>
+  <tbody>
+    <tr><td>Taproot <code>bc1p…</code></td><td>Always. The address itself contains the public key.</td></tr>
+    <tr><td>Native SegWit <code>bc1q…</code> (short)</td><td>Hidden behind a hash until the first spend, then visible.</td></tr>
+    <tr><td>Legacy <code>1…</code></td><td>Hidden behind a hash until the first spend, then visible.</td></tr>
+    <tr><td>Script <code>3…</code> / <code>bc1q…</code> (long)</td><td>The script and the keys in it become visible at the first spend.</td></tr>
+  </tbody>
+</table>
+<p>Coins still held by an address whose key is visible are the ones a future quantum computer could target. The check reads only public data: the address type, how many times coins were received and spent, and the balance.</p>
+<p class="small">Limits: a key can also be revealed outside this address, for example by the same key in another address type, an old pay-to-public-key output, a signed message, or an extended public key (xpub) shared with a service. None of that shows up here.</p>
+
+<h2>Questions</h2>
+<details><summary>Can a quantum computer break Bitcoin today?</summary>
+<p>No known machine can. The concern is a future computer running Shor's algorithm, which could derive a private key from a visible public key and sign a transaction that takes the coins. Mining (SHA-256) is much less affected: Grover's algorithm only gives a square-root speedup.</p></details>
+<details><summary>My address was never spent from. Is it safe?</summary>
+<p>For Legacy and SegWit v0 addresses the public key is still hidden behind a hash, which a quantum computer cannot undo. It stays that way until you spend, unless the same key was revealed somewhere else.</p></details>
+<details><summary>Why are Taproot addresses marked as exposed?</summary>
+<p>A Taproot output commits to a public key directly, so the key is readable from the address itself. That was a deliberate design choice for efficiency and privacy, made before quantum attacks were a practical worry.</p></details>
+<details><summary>What can I do right now?</summary>
+<p>Use each address once, send change to a new address, and move coins sitting behind a revealed key to a fresh address of a type that hides the key (for example a new <code>bc1q…</code> address). Larger fixes need new signature types in Bitcoin itself.</p></details>
+<details><summary>What would a quantum-safe signature look like?</summary>
+<p>Standardized post-quantum signatures such as ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) are already usable. <a href="post-quantum-signatures.html">Create and verify one in your browser</a>.</p></details>
+
+<section class="cta">
+  <h2>See a coin that already signs with post-quantum keys</h2>
+  <p>Ameixa is a small, open-source proof-of-work coin. Spending from its <code>AMEIXA1</code> addresses needs an ML-DSA-65 signature together with ECDSA, and every wallet has a hash-based SLH-DSA recovery key. Mining runs in a browser tab, by luck, with nothing to install. Nothing is sold and there is no market.</p>
+  <div class="row">
+    <a class="btn primary" href="https://ameixacoin.top">Mine in your browser</a>
+    <a class="btn ghost" href="https://github.com/Ameixa99/ameixa-node">Source code</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  Open source: <a href="https://github.com/Ameixa99/bitcoin-quantum-checker">github.com/Ameixa99/bitcoin-quantum-checker</a>. Not financial advice. History data from the public <a href="https://mempool.space/docs/api/rest">mempool.space</a> API, with <a href="https://blockstream.info">blockstream.info</a> as a fallback.
+</div></footer>
+
+<script src="assets/bqc-crypto.min.js"></script>
+<script src="assets/checker.js"></script>
+</body>
+</html>

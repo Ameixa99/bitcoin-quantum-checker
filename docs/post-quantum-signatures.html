@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-quantum signatures in your browser: ML-DSA and SLH-DSA demo</title>
+<meta name="description" content="Generate ML-DSA-65 (FIPS 204) and SLH-DSA (FIPS 205) keys, sign a message and verify it, side by side with Bitcoin's ECDSA. Runs entirely in your browser.">
+<link rel="canonical" href="https://ameixa99.github.io/bitcoin-quantum-checker/post-quantum-signatures.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Post-quantum signatures in your browser">
+<meta property="og:description" content="Sign and verify with ML-DSA-65 and SLH-DSA next to ECDSA. Compare key sizes, signature sizes and speed.">
+<meta property="og:url" content="https://ameixa99.github.io/bitcoin-quantum-checker/post-quantum-signatures.html">
+<meta property="og:image" content="https://ameixa99.github.io/bitcoin-quantum-checker/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6b2d8f">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Post-quantum signature demo (ML-DSA, SLH-DSA)",
+"url":"https://ameixa99.github.io/bitcoin-quantum-checker/post-quantum-signatures.html","applicationCategory":"DeveloperApplication",
+"operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"description":"Generate ML-DSA-65 and SLH-DSA-SHAKE-128s keys, sign and verify in the browser, compared with secp256k1 ECDSA."}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">Bitcoin Quantum Checker</a>
+  <nav><a href="./">Checker</a> · <a href="post-quantum-signatures.html" aria-current="page">Post-quantum signatures</a> · <a href="quantum-bitcoin-explained.html">Explained</a></nav>
+</div></header>
+
+<main class="wrap">
+<h1>Post-quantum signatures, live in your browser</h1>
+<p class="lead">Bitcoin signs with ECDSA and Schnorr on secp256k1, which Shor's algorithm would break. ML-DSA (FIPS 204, lattice-based) and SLH-DSA (FIPS 205, hash-based) are the standardized replacements. Make a key, sign a message and try to fool the verifier.</p>
+
+<div class="card">
+  <label for="msg"><strong>Message to sign</strong></label>
+  <input type="text" id="msg" value="Send 0.1 coins to my friend" spellcheck="false">
+  <div class="row">
+    <button id="go" type="button">Generate keys and sign</button>
+    <button id="tamper" class="secondary" type="button" disabled>Change one letter and verify again</button>
+  </div>
+  <p id="status" class="small" role="status" aria-live="polite"></p>
+</div>
+
+<div class="grid2" id="cards">
+  <div class="card" id="c-ecdsa"><h3>ECDSA secp256k1 <span class="badge bad">quantum-vulnerable</span></h3><div class="body small">Used by Bitcoin today.</div></div>
+  <div class="card" id="c-mldsa"><h3>ML-DSA-65 <span class="badge ok">post-quantum</span></h3><div class="body small">Lattice-based, FIPS 204. Fast, medium-size signatures.</div></div>
+  <div class="card" id="c-slh"><h3>SLH-DSA-SHAKE-128s <span class="badge ok">post-quantum</span></h3><div class="body small">Hash-based, FIPS 205. Relies only on hash functions; small keys, larger and slower signatures.</div></div>
+</div>
+
+<h2>What the numbers mean</h2>
+<table>
+  <thead><tr><th>Scheme</th><th>Public key</th><th>Signature</th><th>Security relies on</th></tr></thead>
+  <tbody>
+    <tr><td>ECDSA secp256k1</td><td>33 bytes</td><td>~71 bytes</td><td>Discrete logarithm (broken by Shor's algorithm)</td></tr>
+    <tr><td>ML-DSA-65</td><td>1,952 bytes</td><td>3,309 bytes</td><td>Module lattices (no known quantum attack)</td></tr>
+    <tr><td>SLH-DSA-SHAKE-128s</td><td>32 bytes</td><td>7,856 bytes</td><td>Hash functions only</td></tr>
+  </tbody>
+</table>
+<p>Post-quantum signatures are bigger, and that is the main cost of moving a blockchain to them: more bytes per transaction. Combining a classical and a post-quantum signature (a hybrid) keeps today's security even if one of the two schemes is ever found weak.</p>
+<p class="small">The keys made on this page exist only in this tab and disappear when you close it. They are for learning, not for holding funds.</p>
+
+<section class="cta">
+  <h2>These are the same signatures a real coin uses</h2>
+  <p>Ameixa is a small, open-source proof-of-work coin built around this idea: spending from its <code>AMEIXA1</code> addresses needs an ML-DSA-65 signature together with ECDSA (a hybrid), and each wallet has an SLH-DSA recovery key. Its browser wallet runs the same libraries as this page. Mining happens in a browser tab, by luck. Nothing is sold and there is no market.</p>
+  <div class="row">
+    <a class="btn primary" href="https://ameixacoin.top">Get a quantum-resistant address</a>
+    <a class="btn ghost" href="https://github.com/Ameixa99/ameixa-node">Source code</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  Open source: <a href="https://github.com/Ameixa99/bitcoin-quantum-checker">github.com/Ameixa99/bitcoin-quantum-checker</a>. Cryptography by the dependency-free <a href="https://github.com/paulmillr/noble-post-quantum">noble-post-quantum</a> and <a href="https://github.com/paulmillr/noble-curves">noble-curves</a> libraries (MIT).
+</div></footer>
+
+<script src="assets/bqc-crypto.min.js"></script>
+<script src="assets/sign.js"></script>
+</body>
+</html>
