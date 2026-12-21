@@ -63,7 +63,7 @@ Expected SHA-256: `1a4d719bd4b6a551bfd50798d1ec360c4fb39b62333c56c42c84531408eb3
 
 ## A coin that already uses post-quantum signatures
 
-[Ameixa](https://ameixacoin.top) is a small, open-source proof-of-work coin built around the same idea: spending from its `AMEIXA1` addresses needs an ML-DSA-65 signature together with ECDSA (a hybrid), and each wallet has an SLH-DSA recovery key. Mining runs in a browser tab, by luck, with nothing to install. Nothing is sold and there is no market. Node source: [github.com/Ameixa99/ameixa-node](https://github.com/Ameixa99/ameixa-node).
+[Ameixa](https://ameixacoin.top) is a small, open-source proof-of-work coin built around the same idea: spending from its `AMEIXA1` addresses needs an ML-DSA-65 signature together with ECDSA (a hybrid), and each wallet has an SLH-DSA recovery key. Mining runs in a browser tab, by luck, with nothing to install. Node source: [github.com/Ameixa99/ameixa-node](https://github.com/Ameixa99/ameixa-node).
 
 ## License
 
