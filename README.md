@@ -23,11 +23,13 @@ For each address the page shows the address type, whether coins were ever spent 
 
 - The page is static (GitHub Pages). There is no backend and nothing is stored.
 - Address format and checksum validation (Base58Check, Bech32, Bech32m) run locally in your browser.
-- The optional history lookup goes straight from your browser to the public [mempool.space](https://mempool.space/docs/api/rest) API, with [blockstream.info](https://blockstream.info) as a fallback. Turn it off and nothing leaves your browser.
+- The optional lookup goes straight from your browser to public APIs: [mempool.space](https://mempool.space/docs/api/rest) (with [blockstream.info](https://blockstream.info) as a fallback) for Bitcoin, PublicNode, dRPC and 1RPC for Ethereum, PublicNode and the public Solana endpoint for Solana. Turn it off and nothing leaves your browser.
 - The tool never asks for a private key or seed phrase. Never paste those anywhere.
 
 ## Also on the site
 
+- **[Ethereum Quantum Checker](https://ameixa99.github.io/bitcoin-quantum-checker/ethereum-quantum-checker.html)**: an Ethereum account reveals its public key with the first transaction it sends, and the key can never be changed. Paste addresses to see which accounts are exposed (nonce above zero), which only received funds, which are smart contracts, and how much ETH sits behind revealed keys. EIP-55 checksums are validated locally; the lookup uses public RPC endpoints.
+- **[Solana Quantum Checker](https://ameixa99.github.io/bitcoin-quantum-checker/solana-quantum-checker.html)**: a normal Solana address is the Ed25519 public key itself. The checker tells key-controlled wallets apart from program-derived addresses (off the curve, no private key) and program-owned accounts, and adds up the SOL behind exposed keys.
 - **[Post-quantum signatures in your browser](https://ameixa99.github.io/bitcoin-quantum-checker/post-quantum-signatures.html)**: generate ML-DSA-65 (FIPS 204) and SLH-DSA-SHAKE-128s (FIPS 205) keys, sign a message and verify it next to secp256k1 ECDSA. Compare key sizes, signature sizes and speed, then change one letter and watch every signature fail.
 - **[Can quantum computers break Bitcoin?](https://ameixa99.github.io/bitcoin-quantum-checker/quantum-bitcoin-explained.html)**: a plain explanation of what is at risk (signatures) and what is not (mining, unspent hashed addresses), the long-range and short-range attack windows, and what post-quantum migration looks like.
 
@@ -43,7 +45,7 @@ cd bitcoin-quantum-checker/docs
 python3 -m http.server 8000
 ```
 
-Then open http://127.0.0.1:8000. Tests: `node test/unit.cjs` (address classification and verdicts against BIP-173/BIP-350 vectors) and `python3 test/browser.py docs` (end-to-end in a headless browser, Playwright).
+Then open http://127.0.0.1:8000. Tests: `node test/unit.cjs` (Bitcoin address classification and verdicts against BIP-173/BIP-350 vectors), `node test/unit_multichain.cjs` (Ethereum EIP-55 and Solana checks), and `python3 test/browser.py docs` / `python3 test/browser_multichain.py docs` (end-to-end in a headless browser with Playwright, using mocked API replies).
 
 ## Reproducible crypto bundle
 
@@ -57,7 +59,7 @@ npm ci --ignore-scripts
 sha256sum bqc-crypto.min.js
 ```
 
-Expected SHA-256: `c18b95e6f97a8372e4b49a7e134c139b2fc0702794f437e47d2dff09a390e0b1`.
+Expected SHA-256: `1a4d719bd4b6a551bfd50798d1ec360c4fb39b62333c56c42c84531408eb3e2c`.
 
 ## A coin that already uses post-quantum signatures
 

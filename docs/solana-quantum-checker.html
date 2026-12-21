@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Quantum Checker: is your SOL wallet exposed to quantum computers?</title>
+<meta name="description" content="Free Solana quantum risk checker. Solana addresses are Ed25519 public keys: see which wallets are exposed, which are program-derived with no key, and how much SOL sits behind them.">
+<link rel="canonical" href="https://ameixa99.github.io/bitcoin-quantum-checker/solana-quantum-checker.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solana Quantum Checker">
+<meta property="og:description" content="Every normal Solana address is a public key. See how much SOL sits behind exposed keys, in your browser.">
+<meta property="og:url" content="https://ameixa99.github.io/bitcoin-quantum-checker/solana-quantum-checker.html">
+<meta property="og:image" content="https://ameixa99.github.io/bitcoin-quantum-checker/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6b2d8f">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Solana Quantum Checker","url":"https://ameixa99.github.io/bitcoin-quantum-checker/solana-quantum-checker.html","applicationCategory":"SecurityApplication",
+"operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Every normal Solana address is a public key. See how much SOL sits behind exposed keys, in your browser."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my Solana wallet exposed to quantum computers?","acceptedAnswer":{"@type":"Answer","text":"A normal Solana address is its Ed25519 public key, so the key is public from the moment the address exists. A large enough quantum computer could try to derive the private key without waiting for any transaction."}},
+{"@type":"Question","name":"Does it matter if I never sent a transaction?","acceptedAnswer":{"@type":"Answer","text":"No. Unlike Bitcoin or Ethereum, a Solana address does not hide the key behind a hash, so sending or not sending changes nothing."}},
+{"@type":"Question","name":"What is a program-derived address?","acceptedAnswer":{"@type":"Answer","text":"An address deliberately chosen off the Ed25519 curve, so no private key exists for it. Programs control these addresses, and their safety depends on whoever can upgrade or command the program."}},
+{"@type":"Question","name":"Is there a quantum-safe option on Solana?","acceptedAnswer":{"@type":"Answer","text":"An opt-in vault based on hash-based (Winternitz) signatures exists, which users have to move funds into themselves. Network-wide post-quantum signatures are still being planned."}},
+{"@type":"Question","name":"Does this checker store my addresses?","acceptedAnswer":{"@type":"Answer","text":"No. The page has no server. The balance lookup goes straight from your browser to a public Solana RPC endpoint."}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">Quantum Checker</a>
+  <nav><a href="./">Bitcoin</a> · <a href="ethereum-quantum-checker.html">Ethereum</a> · <a href="solana-quantum-checker.html" aria-current="page">Solana</a> · <a href="post-quantum-signatures.html">Signatures</a> · <a href="quantum-bitcoin-explained.html">Explained</a></nav>
+</div></header>
+
+<main class="wrap">
+<h1>Is your Solana wallet exposed to quantum computers?</h1>
+<p class="lead">A Solana address is not a hash of the key: it is the Ed25519 public key itself. Paste addresses to see which ones a future quantum computer could target and how much SOL sits behind them. No wallet connection.</p>
+
+<div class="card">
+  <label for="addrs"><strong>Solana addresses</strong> <span class="small">(one per line, up to 25)</span></label>
+  <textarea id="addrs" spellcheck="false" autocomplete="off" placeholder="9xQe…"></textarea>
+  <div class="row">
+    <button id="check" type="button">Check addresses</button>
+    <button id="example" class="secondary" type="button">Fill in examples</button>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="online" checked> Read the public data (activity, balance) from a public Solana RPC endpoint</label>
+  </div>
+  <p class="small" style="margin-bottom:0">Never paste a private key or seed phrase anywhere. This page only needs addresses. It has no server and keeps nothing; with the lookup off, nothing leaves your browser.</p>
+  <p id="status" class="small" role="status" aria-live="polite"></p>
+</div>
+
+<div id="summary" class="summary"></div>
+<div id="results"></div>
+
+<h2>How the check works</h2>
+<table>
+  <thead><tr><th>Address kind</th><th>Public key on-chain?</th></tr></thead>
+  <tbody>
+    <tr><td>Normal wallet (on the Ed25519 curve)</td><td>Always. The address is the key.</td></tr>
+    <tr><td>Program-derived address (off the curve)</td><td>No private key exists at all.</td></tr>
+    <tr><td>Program account</td><td>Depends on the upgrade authority key.</td></tr>
+  </tbody>
+</table>
+<p>The checker decodes each address and tests whether it is a valid point on the Ed25519 curve, which tells a key-controlled wallet apart from a program-derived address. The optional lookup reads only the balance and the owning program.</p>
+<p class="small">Limits: tokens are held in separate token accounts controlled by the wallet key; only the SOL balance of the address itself is counted.</p>
+
+<h2>Questions</h2>
+<details><summary>Is my Solana wallet exposed to quantum computers?</summary>
+<p>A normal Solana address is its Ed25519 public key, so the key is public from the moment the address exists. A large enough quantum computer could try to derive the private key without waiting for any transaction.</p></details>
+<details><summary>Does it matter if I never sent a transaction?</summary>
+<p>No. Unlike Bitcoin or Ethereum, a Solana address does not hide the key behind a hash, so sending or not sending changes nothing.</p></details>
+<details><summary>What is a program-derived address?</summary>
+<p>An address deliberately chosen off the Ed25519 curve, so no private key exists for it. Programs control these addresses, and their safety depends on whoever can upgrade or command the program.</p></details>
+<details><summary>Is there a quantum-safe option on Solana?</summary>
+<p>An opt-in vault based on hash-based (Winternitz) signatures exists, which users have to move funds into themselves. Network-wide post-quantum signatures are still being planned.</p></details>
+<details><summary>Does this checker store my addresses?</summary>
+<p>No. The page has no server. The balance lookup goes straight from your browser to a public Solana RPC endpoint.</p></details>
+
+<section class="cta">
+  <h2>See a coin that already signs with post-quantum keys</h2>
+  <p>Ameixa is a small, open-source proof-of-work coin. Spending from its <code>AMEIXA1</code> addresses needs an ML-DSA-65 signature together with ECDSA, and every wallet has a hash-based SLH-DSA recovery key. Mining runs in a browser tab, by luck, with nothing to install. Nothing is sold and there is no market.</p>
+  <div class="row">
+    <a class="btn primary" href="https://ameixacoin.top">Mine in your browser</a>
+    <a class="btn ghost" href="https://github.com/Ameixa99/ameixa-node">Source code</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  Open source: <a href="https://github.com/Ameixa99/bitcoin-quantum-checker">github.com/Ameixa99/bitcoin-quantum-checker</a>. Not financial advice. Data from public Solana RPC endpoints (PublicNode, Solana Foundation).
+</div></footer>
+
+<script src="assets/bqc-crypto.min.js"></script>
+<script src="assets/sol-checker.js"></script>
+</body>
+</html>

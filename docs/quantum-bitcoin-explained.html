@@ -23,8 +23,8 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="./">Bitcoin Quantum Checker</a>
-  <nav><a href="./">Checker</a> · <a href="post-quantum-signatures.html">Post-quantum signatures</a> · <a href="quantum-bitcoin-explained.html" aria-current="page">Explained</a></nav>
+  <a class="brand" href="./">Quantum Checker</a>
+  <nav><a href="./">Bitcoin</a> · <a href="ethereum-quantum-checker.html">Ethereum</a> · <a href="solana-quantum-checker.html">Solana</a> · <a href="post-quantum-signatures.html">Signatures</a> · <a href="quantum-bitcoin-explained.html" aria-current="page">Explained</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -65,7 +65,7 @@
 <h2>Short answers</h2>
 <details><summary>Will quantum computers make mining worthless?</summary><p>No. Grover's algorithm only speeds up hash searches by a square root, and the network's difficulty adjusts to whoever is mining.</p></details>
 <details><summary>Is a hardware wallet enough?</summary><p>A hardware wallet protects the private key from theft today. It does not change the math: if the public key is visible on-chain, a quantum attacker would not need the device at all.</p></details>
-<details><summary>Are other coins affected too?</summary><p>Most blockchains use elliptic-curve signatures (ECDSA or EdDSA), so the same reasoning applies. Coins differ in how often keys are exposed and in how far their post-quantum plans have gone.</p></details>
+<details><summary>Are other coins affected too?</summary><p>Most blockchains use elliptic-curve signatures (ECDSA or EdDSA), so the same reasoning applies. On Ethereum the key becomes visible with the first transaction an account sends (<a href="ethereum-quantum-checker.html">check an Ethereum address</a>); on Solana the address is the key itself (<a href="solana-quantum-checker.html">check a Solana address</a>).</p></details>
 
 <section class="cta">
   <h2>A coin that started post-quantum</h2>

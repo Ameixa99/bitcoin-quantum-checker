@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethereum Quantum Checker: is your ETH address exposed to quantum computers?</title>
+<meta name="description" content="Free Ethereum quantum risk checker. See if an account has revealed its public key by sending transactions, and how much ETH sits behind it. Runs in your browser, no wallet connection.">
+<link rel="canonical" href="https://ameixa99.github.io/bitcoin-quantum-checker/ethereum-quantum-checker.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ethereum Quantum Checker">
+<meta property="og:description" content="Has your Ethereum account revealed its public key? Check any address in seconds, without connecting a wallet.">
+<meta property="og:url" content="https://ameixa99.github.io/bitcoin-quantum-checker/ethereum-quantum-checker.html">
+<meta property="og:image" content="https://ameixa99.github.io/bitcoin-quantum-checker/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6b2d8f">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Ethereum Quantum Checker","url":"https://ameixa99.github.io/bitcoin-quantum-checker/ethereum-quantum-checker.html","applicationCategory":"SecurityApplication",
+"operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Has your Ethereum account revealed its public key? Check any address in seconds, without connecting a wallet."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my Ethereum account exposed to quantum computers?","acceptedAnswer":{"@type":"Answer","text":"If it has ever sent a transaction, yes: every signed transaction lets anyone recover the account public key. Accounts that have only received funds show just the hash of their key."}},
+{"@type":"Question","name":"Can I change the key of an Ethereum account?","acceptedAnswer":{"@type":"Answer","text":"No. An externally owned account is tied to one key for life. To hide a key again, the funds have to move to a fresh address that has never sent a transaction."}},
+{"@type":"Question","name":"What about smart contracts and multisigs?","acceptedAnswer":{"@type":"Answer","text":"A contract has no private key of its own. Its safety depends on the keys that control it, such as the signers of a multisig or the admin of an upgradeable contract."}},
+{"@type":"Question","name":"Are tokens counted?","acceptedAnswer":{"@type":"Answer","text":"No. The checker shows the ETH balance. Tokens held by the same account sit behind the same key, so the verdict applies to them as well."}},
+{"@type":"Question","name":"Does this checker store my addresses?","acceptedAnswer":{"@type":"Answer","text":"No. The page has no server. The lookup goes straight from your browser to a public Ethereum RPC endpoint."}}
+]}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./">Quantum Checker</a>
+  <nav><a href="./">Bitcoin</a> · <a href="ethereum-quantum-checker.html" aria-current="page">Ethereum</a> · <a href="solana-quantum-checker.html">Solana</a> · <a href="post-quantum-signatures.html">Signatures</a> · <a href="quantum-bitcoin-explained.html">Explained</a></nav>
+</div></header>
+
+<main class="wrap">
+<h1>Is your Ethereum account exposed to quantum computers?</h1>
+<p class="lead">On Ethereum, the first transaction an account sends makes its public key permanent public knowledge, and the key can never be changed. Paste addresses to see which accounts are exposed and how much ETH sits behind them. No wallet connection.</p>
+
+<div class="card">
+  <label for="addrs"><strong>Ethereum addresses</strong> <span class="small">(one per line, up to 25)</span></label>
+  <textarea id="addrs" spellcheck="false" autocomplete="off" placeholder="0x…"></textarea>
+  <div class="row">
+    <button id="check" type="button">Check addresses</button>
+    <button id="example" class="secondary" type="button">Fill in examples</button>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="online" checked> Read the public data (activity, balance) from a public Ethereum RPC endpoint</label>
+  </div>
+  <p class="small" style="margin-bottom:0">Never paste a private key or seed phrase anywhere. This page only needs addresses. It has no server and keeps nothing; with the lookup off, nothing leaves your browser.</p>
+  <p id="status" class="small" role="status" aria-live="polite"></p>
+</div>
+
+<div id="summary" class="summary"></div>
+<div id="results"></div>
+
+<h2>How the check works</h2>
+<table>
+  <thead><tr><th>Account state</th><th>Public key on-chain?</th></tr></thead>
+  <tbody>
+    <tr><td>Never sent a transaction (nonce 0)</td><td>No. Only the address, a hash of the key, is public.</td></tr>
+    <tr><td>Sent one or more transactions</td><td>Yes. Anyone can recover the key from any signed transaction, forever.</td></tr>
+    <tr><td>Smart contract</td><td>No key of its own; depends on whoever controls it.</td></tr>
+  </tbody>
+</table>
+<p>Unlike Bitcoin, an Ethereum account cannot spend and send its change to a new address: the account is the key. That is why most actively used Ethereum accounts already have a visible key.</p>
+<p class="small">Limits: an off-chain signature (for example a signed login message or a token permit) also reveals the key, and the same key is often used on other EVM networks. Neither shows up here. Only the ETH balance is counted, not tokens.</p>
+
+<h2>Questions</h2>
+<details><summary>Is my Ethereum account exposed to quantum computers?</summary>
+<p>If it has ever sent a transaction, yes: every signed transaction lets anyone recover the account public key. Accounts that have only received funds show just the hash of their key.</p></details>
+<details><summary>Can I change the key of an Ethereum account?</summary>
+<p>No. An externally owned account is tied to one key for life. To hide a key again, the funds have to move to a fresh address that has never sent a transaction.</p></details>
+<details><summary>What about smart contracts and multisigs?</summary>
+<p>A contract has no private key of its own. Its safety depends on the keys that control it, such as the signers of a multisig or the admin of an upgradeable contract.</p></details>
+<details><summary>Are tokens counted?</summary>
+<p>No. The checker shows the ETH balance. Tokens held by the same account sit behind the same key, so the verdict applies to them as well.</p></details>
+<details><summary>Does this checker store my addresses?</summary>
+<p>No. The page has no server. The lookup goes straight from your browser to a public Ethereum RPC endpoint.</p></details>
+
+<section class="cta">
+  <h2>See a coin that already signs with post-quantum keys</h2>
+  <p>Ameixa is a small, open-source proof-of-work coin. Spending from its <code>AMEIXA1</code> addresses needs an ML-DSA-65 signature together with ECDSA, and every wallet has a hash-based SLH-DSA recovery key. Mining runs in a browser tab, by luck, with nothing to install. Nothing is sold and there is no market.</p>
+  <div class="row">
+    <a class="btn primary" href="https://ameixacoin.top">Mine in your browser</a>
+    <a class="btn ghost" href="https://github.com/Ameixa99/ameixa-node">Source code</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  Open source: <a href="https://github.com/Ameixa99/bitcoin-quantum-checker">github.com/Ameixa99/bitcoin-quantum-checker</a>. Not financial advice. Data from public Ethereum RPC endpoints (PublicNode, dRPC, 1RPC).
+</div></footer>
+
+<script src="assets/bqc-crypto.min.js"></script>
+<script src="assets/eth-checker.js"></script>
+</body>
+</html>
